@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { apiUrl } from "@/app/lib/api";
 
@@ -13,6 +15,7 @@ interface Book {
 }
 
 export default function BooksPage() {
+  const router = useRouter();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +29,9 @@ export default function BooksPage() {
         const response = await fetch(apiUrl("/books"));
 
         if (!response.ok) {
-          throw new Error(`Failed to load books: ${response.status} ${response.statusText}`);
+          throw new Error(
+            `Failed to load books: ${response.status} ${response.statusText}`
+          );
         }
 
         const data = (await response.json()) as Book[];
@@ -46,42 +51,76 @@ export default function BooksPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold text-slate-900">Books</h1>
-          <p className="mt-2 text-slate-600">Browse the latest book collection from the API.</p>
+    <main className="min-h-screen bg-slate-100 px-4 py-10">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+              Books
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">
+              Browse the latest book collection from the API.
+            </p>
+          </div>
+
+          <Link
+            href="/books/new"
+            className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-700"
+          >
+            Add Book
+          </Link>
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-lg text-slate-700 shadow-sm">
-            Loading books...
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <p className="text-sm text-slate-600">Loading books...</p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-lg text-rose-900 shadow-sm">
-            {error}
+          <div className="rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
+            <p className="text-sm text-red-600">{error}</p>
           </div>
         ) : books.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-lg text-slate-700 shadow-sm">
-            No books found.
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <p className="text-sm text-slate-600">No books found.</p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {books.map((book) => (
               <article
                 key={book.id}
-                className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
               >
-                <div className="mb-4 flex items-center justify-between gap-4">
-                  <h2 className="text-xl font-semibold text-slate-900">{book.title}</h2>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-xl font-semibold text-slate-900">
+                    {book.title}
+                  </h2>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-700">
                     {book.status}
                   </span>
                 </div>
-                <p className="text-sm text-slate-600">Author: {book.author}</p>
-                <div className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-700">
-                  <span className="rounded-2xl bg-slate-100 px-3 py-2">Rating: {book.rating ?? "—"}</span>
-                  <span className="text-slate-500">ID: {book.id}</span>
+
+                <div className="mt-4 space-y-2 text-sm text-slate-600">
+                  <p>
+                    <span className="font-medium text-slate-800">Author:</span>{" "}
+                    {book.author}
+                  </p>
+                  <p>
+                    <span className="font-medium text-slate-800">Rating:</span>{" "}
+                    {book.rating ?? "—"}
+                  </p>
+                  <p>
+                    <span className="font-medium text-slate-800">ID:</span>{" "}
+                    {book.id}
+                  </p>
+                </div>
+
+                <div className="mt-6">
+                  <Link
+                    href={`/books/${book.id}`}
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-sky-100 px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-200"
+                  >
+                    View Details
+                  </Link>
                 </div>
               </article>
             ))}
