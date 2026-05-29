@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 
+import { apiUrl } from "@/app/lib/api";
+
 interface Book {
-  id: string;
+  id: number;
   title: string;
   author: string;
   status: string;
-  rating: number;
+  rating: number | null;
 }
 
 export default function BooksPage() {
@@ -21,7 +23,7 @@ export default function BooksPage() {
       setError(null);
 
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`);
+        const response = await fetch(apiUrl("/books"));
 
         if (!response.ok) {
           throw new Error(`Failed to load books: ${response.status} ${response.statusText}`);
